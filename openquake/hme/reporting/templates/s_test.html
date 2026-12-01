@@ -1,6 +1,7 @@
+<div class="s-test-plot">
 <!-- Template specific styling -->
 <style>
-    #map {
+    .s-test-plot .s-test-map {
         width: 100%;
         height: 600px;
         margin: 20px 0;
@@ -8,19 +9,19 @@
         /* Light blue for sea background */
     }
 
-    .polygon {
+    .s-test-plot .polygon {
         stroke: white;
         stroke-width: 1px;
         transition: opacity 0.2s;
     }
 
-    .polygon:hover {
+    .s-test-plot .polygon:hover {
         opacity: 0.8;
         stroke: #666;
         stroke-width: 2px;
     }
 
-    .tooltip {
+    .s-test-plot .tooltip {
         position: absolute;
         padding: 15px;
         background: white;
@@ -33,33 +34,33 @@
         max-width: 400px;
     }
 
-    .tooltip-metric {
+    .s-test-plot .tooltip-metric {
         margin: 5px 0;
     }
 
-    .tooltip-plot {
+    .s-test-plot .tooltip-plot {
         margin-top: 15px;
     }
 
-    .line {
+    .s-test-plot .line {
         fill: none;
         stroke-width: 2;
     }
 
-    .model-line {
+    .s-test-plot .model-line {
         stroke: #2196F3;
     }
 
-    .observed-line {
+    .s-test-plot .observed-line {
         stroke: #F44336;
     }
 
-    .confidence-interval {
+    .s-test-plot .confidence-interval {
         fill: #2196F3;
         opacity: 0.2;
     }
 
-    .failed-test {
+    .s-test-plot .failed-test {
         stroke: #ff0000;
         stroke-width: 2px;
     }
@@ -86,12 +87,14 @@
 
 {{ S_test_map_str }}
 
-<p id="map-description">Map of bins colored by log-likelihood fractile against stochastic events.
+<p class="map-description">Map of bins colored by log-likelihood fractile against stochastic events.
     Blue bins, if present, indicate zero likelihood (i.e., earthquakes without
     corresponding model ruptures).</p>
-<div id="map"></div>
+<div class="s-test-map"></div>
 
 <script>
+    (function () {
+    const root = d3.select(document.currentScript.parentElement);
     const geojsonData = {{ geojsonData | tojson }};
     const countryJson = {{ countryJson | tojson }};
 
@@ -273,8 +276,8 @@
 
     // Initialize map after ensuring geojsonData is available
     function initializeMap() {
-        const width = document.getElementById('map').clientWidth;
-        const height = document.getElementById('map').clientHeight;
+        const width = root.select('.s-test-map').node().clientWidth;
+        const height = root.select('.s-test-map').node().clientHeight;
 
         // Function to check polygon winding order
         function calculateSignedArea(ring) {
@@ -289,7 +292,7 @@
             return calculateSignedArea(coordinates) > 0;
         }
 
-        const svg = d3.select('#map')
+        const svg = root.select('.s-test-map')
             .append('svg')
             .attr('width', width)
             .attr('height', height);
@@ -331,7 +334,7 @@
         let isFractileScore = minValue >= 0 && maxValue <= 1;
 
         // Update map description based on data type
-        const mapDescription = document.getElementById('map-description');
+        const mapDescription = root.select('.map-description').node();
         if (isFractileScore) {
             mapDescription.textContent = 'Map of bins colored by fractile scores. Blue represents values near 0 and red represents values near 1, using the RdYlBu color scheme. Red outlines indicate cells that failed the test.';
         } else {
@@ -358,7 +361,7 @@
         const path = d3.geoPath().projection(projection);
 
         // Create tooltip
-        const tooltip = d3.select('body')
+        const tooltip = root
             .append('div')
             .attr('class', 'tooltip')
             .style('opacity', 0);
@@ -479,9 +482,10 @@
             .attr("transform", `translate(${width - legendWidth - 20}, ${height - 50})`);
 
         // Create gradient for legend
+        const gradientId = `s-test-color-gradient-${Array.from(document.querySelectorAll(".s-test-plot")).indexOf(root.node())}`;
         const defs = legendSvg.append("defs");
         const gradient = defs.append("linearGradient")
-            .attr("id", "color-gradient")
+            .attr("id", gradientId)
             .attr("x1", "0%")
             .attr("y1", "0%")
             .attr("x2", "100%")
@@ -507,7 +511,7 @@
         legendSvg.append("rect")
             .attr("width", legendWidth)
             .attr("height", legendHeight)
-            .style("fill", "url(#color-gradient)")
+            .style("fill", `url(#${gradientId})`)
             .style("stroke", "black")
             .style("stroke-width", "1px");
 
@@ -553,7 +557,9 @@
             .text("Failed Test");
     }
 
-    initializeMap()
+    initializeMap();
+    })();
 </script>
 
 <p>Interactive map with sea background and highlighted failed tests</p>
+</div>

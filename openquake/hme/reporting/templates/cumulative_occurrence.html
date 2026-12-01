@@ -1,17 +1,19 @@
+<div class="cumulative-occurrence-plot">
 <h3>Cumulative Earthquake Occurrence Plot</h3>
-<div id="earthquake-plot-container" style="width: 100%; height: 1200px;">
-    <svg id="earthquake-plot" width="100%" height="100%"></svg>
+<div class="earthquake-plot-container" style="width: 100%; height: 1200px;">
+    <svg class="earthquake-plot" width="100%" height="100%"></svg>
 </div>
 
 <script>
     (function () {
+        const root = d3.select(document.currentScript.parentElement);
         // Parse the earthquake data from JSON
         const earthquakeData = JSON.parse('{{ earthquake_data|safe }}');
 
         // Configuration
         const margin = { top: 40, right: 60, bottom: 60, left: 60 };
-        const containerWidth = document.getElementById('earthquake-plot-container').clientWidth;
-        const containerHeight = document.getElementById('earthquake-plot-container').clientHeight;
+        const containerWidth = root.select('.earthquake-plot-container').node().clientWidth;
+        const containerHeight = root.select('.earthquake-plot-container').node().clientHeight;
         const width = containerWidth - margin.left - margin.right;
         const height = containerHeight - margin.top - margin.bottom;
 
@@ -34,7 +36,7 @@
         });
 
         // Create SVG and append a group for the plot content
-        const svg = d3.select('#earthquake-plot');
+        const svg = root.select('.earthquake-plot');
 
         // Clear any existing content
         svg.selectAll('*').remove();
@@ -100,7 +102,7 @@
             .style('stroke-dasharray', '3,3');
 
         // Add tooltip div that follows the mouse - WITH UNIQUE CLASS NAME
-        const occurrenceTooltip = d3.select("body").append("div")
+        const occurrenceTooltip = root.append("div")
             .attr("class", "occurrence-tooltip")
             .style("opacity", 0)
             .style("position", "absolute")
@@ -288,7 +290,7 @@
 </script>
 
 <style>
-    #earthquake-plot-container {
+    .cumulative-occurrence-plot .earthquake-plot-container {
         border: 1px solid #ddd;
         border-radius: 5px;
         background-color: #fff;
@@ -296,25 +298,25 @@
     }
 
     /* Set the style for the axes and labels */
-    .x-axis-label,
-    .y-axis-label {
+    .cumulative-occurrence-plot .x-axis-label,
+    .cumulative-occurrence-plot .y-axis-label {
         font-size: 12px;
         font-weight: bold;
     }
 
-    .plot-title {
+    .cumulative-occurrence-plot .plot-title {
         font-size: 14px;
     }
 
     /* Make the plot lines a bit nicer */
-    path.line {
+    .cumulative-occurrence-plot path.line-series {
         fill: none;
         stroke-linejoin: round;
         stroke-linecap: round;
     }
 
     /* Tooltip style - UPDATED CLASS NAME */
-    .occurrence-tooltip {
+    .cumulative-occurrence-plot .occurrence-tooltip {
         padding: 6px 10px;
         background: rgba(0, 0, 0, 0.7);
         color: white;
@@ -328,7 +330,8 @@
     }
 
     /* Legend item hover effect */
-    .legend-item {
+    .cumulative-occurrence-plot .legend-item {
         cursor: pointer;
     }
 </style>
+</div>
